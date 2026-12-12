@@ -89,6 +89,28 @@ You need a terminal, Node.js 22.14 or later with npm, and a Tityra customer acco
    tityra discussions create REPORT_ID FINDING_ID --input question.json --yes
    ```
 
+### Request an In-Depth Audit
+
+1. Save the following as `request.json`. Replace `PROJECT_ID` with your project ID and `NEW_UUID` with the output of `node -p "crypto.randomUUID()"`. An In-Depth Audit uses `"plan": "automated"` and needs `maxPages` (10 to 100) and `maxCredits` (19). They cap what the request can use. They do not approve spending, which stays in Tityra.
+
+   ```json
+   {
+     "projectId": "PROJECT_ID",
+     "plan": "automated",
+     "authorisation": true,
+     "auditScope": { "mode": "website" },
+     "maxPages": 100,
+     "maxCredits": 19,
+     "idempotencyKey": "NEW_UUID"
+   }
+   ```
+
+2. Review the file and submit it. If the connection drops, check the request before retrying with the same file and key.
+
+   ```sh
+   tityra audits create --input request.json --yes
+   ```
+
 ### Review a report with an agent
 
 1. Install the report review skill for your agent with `npx skills add Tityra-UK/CLI --skill tityra-report-review`.
