@@ -39,7 +39,16 @@ export function validateWrite(kind: WriteKind, input: unknown): Record<string, u
       'Enable or resume monitoring in Tityra, where an authorised spender approves the recurring organisation credit budget. The CLI can only pause monitoring.',
     );
   const fields: Record<WriteKind, string[]> = {
-    audit: ['projectId', 'plan', 'idempotencyKey', 'authorisation', 'notes', 'auditScope'],
+    audit: [
+      'projectId',
+      'plan',
+      'idempotencyKey',
+      'authorisation',
+      'notes',
+      'auditScope',
+      'maxPages',
+      'maxCredits',
+    ],
     challenge: ['reason', 'body', 'expectedReportRevision', 'idempotencyKey'],
     discussion: ['body', 'expectedReportRevision', 'idempotencyKey'],
     reply: ['body', 'expectedReportRevision', 'expectedThreadRevision', 'idempotencyKey'],
@@ -82,6 +91,7 @@ export function validateWrite(kind: WriteKind, input: unknown): Record<string, u
       usage('Audit requests require a plan and explicit authorisation: true.');
     if (body.notes !== undefined) text('notes', 0, 20000);
     validateAuditScope(body.auditScope);
+    validateAuditBudget(body);
   } else if (kind !== 'checkout') {
     revision('expectedReportRevision');
     if (kind === 'remediation') {
@@ -120,4 +130,32 @@ function validateAuditScope(value: unknown): void {
     )
       usage('specific_urls requires 1–500 URL strings.');
   } else usage('auditScope.mode must be website or specific_urls.');
+}
+
+const IN_DEPTH_MIN_PAGES = 10;
+const IN_DEPTH_MAX_PAGES = 100;
+const IN_DEPTH_CREDITS = 19;
+
+/**
+ * maxPages and maxCredits are a request budget cap that the server checks. They do not
+ * approve spending, which stays in Tityra.
+ */
+function validateAuditBudget(body: Record<string, unknown>): void {
+  const hasPages = body.maxPages !== undefined;
+  const hasCredits = body.maxCredits !== undefined;
+  if (body.plan === 'automated' && (!hasPages || !hasCredits))
+    usage(
+      `In-Depth Audit requests (plan automated) require maxPages (an integer from ${IN_DEPTH_MIN_PAGES} to ${IN_DEPTH_MAX_PAGES}) and maxCredits (${IN_DEPTH_CREDITS}) in --input. They set the request budget cap; approval still happens in Tityra.`,
+    );
+  if (body.plan !== 'automated' && (hasPages || hasCredits))
+    usage('maxPages and maxCredits apply only to In-Depth Audit requests (plan automated).');
+  if (
+    hasPages &&
+    (!Number.isSafeInteger(body.maxPages) ||
+      Number(body.maxPages) < IN_DEPTH_MIN_PAGES ||
+      Number(body.maxPages) > IN_DEPTH_MAX_PAGES)
+  )
+    usage(`maxPages must be an integer from ${IN_DEPTH_MIN_PAGES} to ${IN_DEPTH_MAX_PAGES}.`);
+  if (hasCredits && body.maxCredits !== IN_DEPTH_CREDITS)
+    usage(`maxCredits must be the integer ${IN_DEPTH_CREDITS}, the fixed In-Depth Audit price.`);
 }

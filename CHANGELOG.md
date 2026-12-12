@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Allow `maxPages` and `maxCredits` in `tityra audits create` input. In-Depth Audit requests (plan `automated`) require both, validated as the server does: `maxPages` an integer from 10 to 100 and `maxCredits` 19. They cap the request budget; spending approval stays in Tityra.
+
 ## 1.2.1
 
 - Speed up command start-up by loading prompts and progress indicators only when the terminal needs them. JSON output and non-interactive commands skip both libraries.
