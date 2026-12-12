@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Speed up command start-up by loading prompts and progress indicators only when the terminal needs them. JSON output and non-interactive commands skip both libraries.
+
 ## 1.2.0
 
 - Add `tityra findings get <report-id> <finding-id>` to read a single finding from a published report using the existing `findings:read` permission.

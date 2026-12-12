@@ -1,6 +1,5 @@
 import { stripVTControlCharacters } from 'node:util';
 import { Chalk } from 'chalk';
-import ora from 'ora';
 
 export function terminalText(value: unknown): string {
   let text: string;
@@ -101,7 +100,9 @@ export function createOutput(json = false, color = true) {
     async run<T>(label: string, work: () => Promise<T>): Promise<T> {
       const spinner =
         !json && process.stderr.isTTY && !process.env.CI
-          ? ora({ text: label, stream: process.stderr, color: 'red' }).start()
+          ? (await import('ora'))
+              .default({ text: label, stream: process.stderr, color: 'red' })
+              .start()
           : undefined;
       try {
         const result = await work();

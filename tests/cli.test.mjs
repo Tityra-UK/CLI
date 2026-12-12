@@ -12,6 +12,19 @@ const CLI = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 const TOKEN = 'fixture-cli-access-token-never-print';
 const KEY = '10000000-0000-4000-8000-000000000001';
 
+test('non-interactive commands start without loading prompts or progress indicators', () => {
+  const loader = `export function resolve(name, context, next) {
+    if (name === 'prompts' || name === 'ora') throw new Error('Unexpected interactive import');
+    return next(name, context);
+  }`;
+  const help = execFileSync(
+    process.execPath,
+    ['--experimental-loader', 'data:text/javascript,' + encodeURIComponent(loader), CLI, '--help'],
+    { encoding: 'utf8', env: { NODE_NO_WARNINGS: '1' } },
+  );
+  assert.match(help, /tityra projects list/);
+});
+
 test('audit creation help separates explicit request authorisation from report quality and payment checks', () => {
   const help = execFileSync(process.execPath, [CLI, 'audits', 'create', '--help'], {
     encoding: 'utf8',

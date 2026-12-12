@@ -1,4 +1,3 @@
-import prompts from 'prompts';
 import type { Command } from 'commander';
 import type { CommandContext, GlobalOptions } from '../types.js';
 import { identifier } from '../schema/writeSchema.js';
@@ -276,6 +275,7 @@ export async function startWorkspace(command: Command, version: string): Promise
       process.stdout.write(text);
     },
     async choose(message, choices) {
+      const { default: prompts } = await import('prompts');
       let cancelled = false;
       const answer = await prompts(
         { type: 'select', name: 'choice', message, choices },
